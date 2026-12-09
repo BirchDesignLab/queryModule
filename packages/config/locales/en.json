@@ -828,6 +828,7 @@
   "admin.issues.errors": "{count} errors",
   "admin.issues.warning": "{count} warning",
   "admin.issues.warnings": "{count} warnings",
+  "admin.issues.total": "{count} issues: {parts}",
   "admin.issues.goTo": "Go to the first issue.",
   "admin.config.add": "Add item",
   "admin.config.remove": "Remove",

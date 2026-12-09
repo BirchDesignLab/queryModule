@@ -182,7 +182,7 @@ describe("a source", () => {
 describe("a response", () => {
   it("shows the query type read-only, the default and the scenarios in order", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/); // National system
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/); // National system
     const type = await editor().findByLabelText("Query type");
     expect(type).toHaveAttribute("readonly");
     expect(type).toHaveValue("Vehicle (VEH)");
@@ -195,7 +195,7 @@ describe("a response", () => {
   // button (Remove) was cut off at the pane's edge. Mockup v5 puts the title above, full width.
   it("the Scenarios section spans the pane and its title carries the count in brackets", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     const heading = await editor().findByRole("heading", { level: 4, name: "Scenarios (2)" });
     expect(heading.closest(".qm-sect")).toHaveClass("qm-sect--wide");
     const defaults = editor().getByRole("heading", { level: 4, name: "When no scenario matches" });
@@ -204,7 +204,7 @@ describe("a response", () => {
 
   it("adds a scenario with a trigger and a record payload, and writes them to the draft", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Add scenario" }));
     const card = scenarioCard(3);
     // The new scenario opens, with focus on its first trigger value.
@@ -223,7 +223,7 @@ describe("a response", () => {
 
   it("the key picker offers exactly the fixture allowlist", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     const key = within(scenarioCard(1)).getByLabelText(/^Key, row 1$/);
     const list = document.getElementById(key.getAttribute("list") ?? "");
@@ -235,7 +235,7 @@ describe("a response", () => {
 
   it("a non-synthetic name shows the diagnostic at the row, without the value", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/); // State system: scenario 1 has an owner group
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/); // State system: scenario 1 has an owner group
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     const last = within(scenarioCard(1)).getByLabelText(/^Value for last/);
     await t.user.clear(last);
@@ -252,7 +252,7 @@ describe("a response", () => {
 
   it("moving a scenario changes the order and announces it without values; undo restores it", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Move scenario 1 down" }));
     expect(
       draftMock(t).sources.nationalSource?.responses[0]?.scenarios.map((s) => s.when.plate),
@@ -269,7 +269,7 @@ describe("a response", () => {
 
   it("the first Move up and the last Move down stay focusable with aria-disabled", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     expect(await screen.findByRole("button", { name: "Move scenario 1 up" })).toHaveAttribute(
       "aria-disabled",
       "true",
@@ -282,7 +282,7 @@ describe("a response", () => {
 
   it("removing a scenario moves focus to the next scenario's Edit, and the last one to Add scenario", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Remove scenario 1" }));
     expect(draftMock(t).sources.nationalSource?.responses[0]?.scenarios).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Edit scenario 1" })).toHaveFocus();
@@ -292,7 +292,7 @@ describe("a response", () => {
 
   it("the result radios change a scenario to a behavior and back", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     await t.user.click(within(scenarioCard(1)).getByRole("radio", { name: /Source error/ }));
     expect(draftMock(t).sources.nationalSource?.responses[0]?.scenarios[0]).toEqual({
@@ -303,7 +303,7 @@ describe("a response", () => {
 
   it("a scenario needs a trigger value: blank is an error at the control", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Add scenario" }));
     const value = within(scenarioCard(3)).getByLabelText("Value for trigger field 1");
     await waitFor(() => expect(value).toHaveAttribute("aria-invalid", "true"));
@@ -312,7 +312,7 @@ describe("a response", () => {
 
   it("Edit and Close toggle a scenario (aria-expanded), and Escape closes it to its Edit button", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     const edit = await screen.findByRole("button", { name: "Edit scenario 1" });
     expect(edit).toHaveAttribute("aria-expanded", "false");
     await t.user.click(edit);
@@ -326,7 +326,7 @@ describe("a response", () => {
 
   it("the type field of a response with one can be set, and the query type cannot", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Property, State system PRO/); // State system
+    await selectRow(t.user, /^Mock response: Property, State system, Property PRO/); // State system
     const select = await editor().findByLabelText("Property type");
     await t.user.selectOptions(select, "FIREARM");
     expect(
@@ -341,7 +341,7 @@ describe("a response", () => {
 describe("focus and counts (critic round 1)", () => {
   it("a moved scenario keeps focus on its own Move button, so a second press moves it again", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/); // State system: three scenarios
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/); // State system: three scenarios
     await t.user.click(await screen.findByRole("button", { name: "Move scenario 3 up" }));
     expect(screen.getByRole("button", { name: "Move scenario 2 up" })).toHaveFocus();
     await t.user.keyboard("{Enter}");
@@ -353,7 +353,7 @@ describe("focus and counts (critic round 1)", () => {
 
   it("a fix keeps focus on the row, and removing a row goes to Add field", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     const card = scenarioCard(1);
     const last = within(card).getByLabelText(/^Value for last/);
@@ -367,7 +367,7 @@ describe("focus and counts (critic round 1)", () => {
 
   it("removing a trigger field goes to Add trigger field", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, National system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, National system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     const card = scenarioCard(1);
     await t.user.click(within(card).getByRole("button", { name: "Add trigger field" }));

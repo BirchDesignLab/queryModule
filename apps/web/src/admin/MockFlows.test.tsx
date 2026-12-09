@@ -143,7 +143,7 @@ describe("a new query type on a mock site", () => {
         sources: [{ sourceId: "stateSource", selectedByDefault: true }],
       });
     });
-    await t.user.click(await screen.findByRole("treeitem", { name: /BOAT/ }));
+    await t.user.click(await screen.findByRole("treeitem", { name: /^[^,]* BOAT(,|$)/ }));
     // The checks run after a pause: wait for the badge, then read it fresh each time.
     await screen.findByRole("button", { name: /\d+ errors?/ });
     const errors = () =>
@@ -281,7 +281,7 @@ describe("a new query type on a mock site", () => {
 
   it("an existing type that is fully covered reports that, not a gap", async () => {
     const t = await openBuilder();
-    await t.user.click(await screen.findByRole("treeitem", { name: /Vehicle VEH/ }));
+    await t.user.click(await screen.findByRole("treeitem", { name: /^Vehicle VEH(,|$)/ }));
     const group = within(await mockGroup());
     expect(group.queryByText("Missing")).not.toBeInTheDocument();
     expect(group.getAllByRole("button", { name: /Open mock response/ })).toHaveLength(2);

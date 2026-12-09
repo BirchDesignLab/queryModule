@@ -34,7 +34,7 @@ async function openVehicleCard() {
   await screen.findByRole("tab", { name: "Form" });
   const nav = screen.getByRole("navigation", { name: "Configuration items" });
   const tree = await within(nav).findByRole("tree", { name: "Result cards" });
-  await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards$/ }));
+  await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards,/ }));
   await t.user.click(
     await within(tree).findByRole("treeitem", { name: /^1\. All results veh-summary/ }),
   );
