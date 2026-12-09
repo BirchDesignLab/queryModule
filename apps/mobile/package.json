@@ -8,7 +8,7 @@
     "export": "expo export --platform ios --platform android --output-dir dist"
   },
   "dependencies": {
-    "expo": "^58.1.0",
+    "expo": "^58.1.1",
     "react": "19.3.1",
     "react-native": "0.88.1"
   },
