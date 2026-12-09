@@ -27,6 +27,11 @@ auditConfig:
     # apps/mobile > expo > @expo/* (directly or via glob 13; API and web do not use it). Newest
     # @expo/fingerprint still takes minimatch ^10. This one ID only; remove with #492 once it allows it.
     - GHSA-g3hv-75wg-m249
+    # GHSA-c859-jr93-m5j4: minimatch >=7.4.0 <=11.0.7, patched only in 11.0.8 (12-08-26). Only
+    # path is apps/mobile > expo > @expo/fingerprint (tooling; API and web do not use it), and
+    # newest @expo/fingerprint 0.22.0 still takes minimatch ^10. This one ID only; remove with
+    # #492 once it allows 11.
+    - GHSA-c859-jr93-m5j4
     # GHSA-vfj7-8cjw-p6xm: braces <=3.0.3, no patched version (10-02-26). Only path is
     # apps/mobile > react-native > metro > micromatch (build tooling; API and web do not use
     # it). This one ID only; remove with #492 once braces > 3.0.3 ships.
