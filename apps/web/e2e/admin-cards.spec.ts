@@ -26,7 +26,7 @@ test("the cards editor and the card preview have no serious axe violations", asy
   await expect(cards).toBeVisible();
 
   // A query type's cards row.
-  await cards.getByRole("treeitem", { name: /^Vehicle cards$/ }).click();
+  await cards.getByRole("treeitem", { name: /^Vehicle cards,/ }).click();
   const editor = page.getByTestId("form-tab");
   await expect(editor.getByRole("heading", { level: 3, name: /^Vehicle cards/ })).toBeVisible();
   await expectNoSeriousAxeViolations(page);
@@ -54,7 +54,7 @@ test("the keywords editor has no serious axe violations, and a low-contrast styl
   await openBuilder(page);
   const nav = page.getByRole("navigation", { name: "Configuration items" });
   const cards = nav.getByRole("tree", { name: "Result cards" });
-  await cards.getByRole("treeitem", { name: /^Keywords and severity$/ }).click();
+  await cards.getByRole("treeitem", { name: /^Keywords and severity \d+$/ }).click();
   const editor = page.getByTestId("form-tab");
   await expect(
     editor.getByRole("heading", { level: 3, name: /^Keywords and severity/ }),

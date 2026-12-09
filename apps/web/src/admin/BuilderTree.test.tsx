@@ -35,6 +35,47 @@ type Opened = Awaited<ReturnType<typeof openBuilder>>;
 const tree = () => screen.getByRole("navigation", { name: "Configuration items" });
 const item = (name: string | RegExp) => within(tree()).getByRole("treeitem", { name });
 
+/**
+ * Rows whose accessible name does not contain the words they show, in order, as axe's
+ * label-content-name-mismatch reads them (WCAG 2.5.3): shown text is every text node joined with
+ * no separator (VisuallyHidden text is not shown; aria-hidden text is), split into letter and digit
+ * words, and must be a contiguous run of the name's words.
+ */
+function labelInNameMismatches(rows: HTMLElement[]): { shown: string; name: string }[] {
+  const words = (s: string) =>
+    s
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean);
+  const shownText = (el: Element): string =>
+    [...el.childNodes]
+      .map((n) => {
+        if (n.nodeType === Node.TEXT_NODE) return n.textContent ?? "";
+        if (!(n instanceof HTMLElement)) return "";
+        if (n.style.position === "absolute" && n.style.clip !== "") return "";
+        return shownText(n);
+      })
+      .join("");
+  // The row is named by aria-labelledby: that element's text, aria-hidden subtrees left out.
+  const nameText = (el: Element): string =>
+    [...el.childNodes]
+      .map((n) => {
+        if (n.nodeType === Node.TEXT_NODE) return n.textContent ?? "";
+        if (!(n instanceof HTMLElement) || n.getAttribute("aria-hidden") === "true") return "";
+        return ` ${nameText(n)} `;
+      })
+      .join("");
+  const contains = (hay: string[], needle: string[]) =>
+    hay.some((_, i) => needle.every((w, j) => hay[i + j] === w));
+  return rows
+    .map((r) => {
+      const by = document.getElementById(r.getAttribute("aria-labelledby") ?? "");
+      if (by === null) throw new Error(`row ${r.id} has no aria-labelledby target`);
+      return { shown: shownText(r), name: nameText(by) };
+    })
+    .filter(({ shown, name }) => !contains(words(name), words(shown)));
+}
+
 describe("builder tree (A-D1 A2, FR-060, UX-004)", () => {
   it("lists query types with their sections and fields, then the site items", async () => {
     await openBuilder();
@@ -57,7 +98,7 @@ describe("builder tree (A-D1 A2, FR-060, UX-004)", () => {
     expect(item(/^Terminal settings terminal$/)).toBeInTheDocument();
     // The keyword styles are edited with the keywords, under Result cards (Task 11).
     expect(within(tree()).queryByRole("treeitem", { name: /keywordSeverityStyles/ })).toBeNull();
-    expect(item(/^Keywords and severity$/)).toBeInTheDocument();
+    expect(item(/^Keywords and severity \d+$/)).toBeInTheDocument();
     expect(within(tree()).queryByRole("treeitem", { name: /schemaVersion/ })).toBeNull();
     expect(
       within(tree()).getByText(/^Sign-in, data retention and source server settings/),
@@ -577,14 +618,40 @@ describe("collapsible groups (#586)", () => {
   it("mock rows show a short name and keep their full accessible name", async () => {
     await openWithMock();
     const row = within(tree()).getByRole("treeitem", {
-      name: /^Mock response: Vehicle, State system VEH/,
+      name: /^Mock response: Vehicle, State system, Vehicle VEH/,
     });
     expect(row.querySelector(".qm-tree__label")).toHaveTextContent(/^Vehicle$/);
-    expect(row.querySelector(".qm-tree__label")).toHaveAttribute("aria-hidden", "true");
     const source = within(tree()).getByRole("treeitem", { name: /^Mock source: State system/ });
     expect(source.querySelector(".qm-tree__label")).toHaveTextContent(/^State system$/);
     const add = within(tree()).getByRole("treeitem", { name: /^Add mock response: State system/ });
     expect(add.querySelector(".qm-tree__label")).toHaveTextContent(/^Add response$/);
+  });
+
+  // WCAG 2.5.3 Label in Name (axe label-content-name-mismatch, serious since axe 4.14.1): every
+  // row's accessible name contains the text the row shows, words in the same order. The type code
+  // and keyword count beside a label are part of it; a short name follows its full label.
+  it("every row's accessible name contains its visible text (WCAG 2.5.3)", async () => {
+    await openWithMock();
+    const rows = within(tree()).getAllByRole("treeitem");
+    expect(rows.length).toBeGreaterThan(20);
+    expect(labelInNameMismatches(rows)).toEqual([]);
+    expect(item(/^Vehicle cards, Vehicle VEH/)).toBeInTheDocument();
+    expect(item(/^Keywords and severity \d+/)).toBeInTheDocument();
+  });
+
+  it("rows with issue badges keep their shown count in their name (WCAG 2.5.3)", async () => {
+    const t = await openBuilder();
+    await waitFor(() =>
+      expect(screen.getByTestId("draft-summary")).toHaveTextContent(/Draft checks: \d+ errors/),
+    );
+    const store = configDraftStore(t.services);
+    const doc = store.getState().doc as { commands: { code: string }[] };
+    const i = doc.commands.findIndex((c) => c.code === "VEH");
+    act(() => store.getState().setPath(["commands", i, "code"], "V.EH"));
+    await waitFor(() => expect(item(/^Terminal commands commands, 1 error/)).toBeInTheDocument());
+    const rows = within(tree()).getAllByRole("treeitem");
+    expect(rows.some((r) => r.querySelector(".qm-tree__issues") !== null)).toBe(true);
+    expect(labelInNameMismatches(rows)).toEqual([]);
   });
 
   it("Left and Right on the Site and Mock responses groups close and open them", async () => {

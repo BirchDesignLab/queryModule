@@ -44,7 +44,7 @@ const cards = (t: Opened) =>
 
 async function openVehicleCard(t: Opened) {
   await screen.findByRole("tree", { name: "Result cards" });
-  await t.user.click(within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards$/ }));
+  await t.user.click(within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards,/ }));
   await t.user.click(
     await within(cardsTree()).findByRole("treeitem", { name: /^1\. All results veh-summary/ }),
   );
@@ -75,7 +75,7 @@ describe("the Result cards group", () => {
       .map((b) => b.textContent);
     expect(headers.slice(0, 3)).toEqual(["Query types", "Result cards", "Site"]);
     expect(
-      within(cardsTree()).getByRole("treeitem", { name: /^Keywords and severity$/ }),
+      within(cardsTree()).getByRole("treeitem", { name: /^Keywords and severity \d+$/ }),
     ).toBeInTheDocument();
     // The cards left the Site group.
     const site = within(nav()).getByRole("tree", { name: "Site" });
@@ -159,7 +159,7 @@ describe("the card editor", () => {
   it("works by keyboard alone: tree row, Enter, then Add row from the keyboard", async () => {
     const t = await openBuilder();
     await screen.findByRole("tree", { name: "Result cards" });
-    const typeRow = within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards$/ });
+    const typeRow = within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards,/ });
     act(() => typeRow.focus());
     await t.user.keyboard("{ArrowRight}{ArrowRight}");
     const cardRow = within(cardsTree()).getByRole("treeitem", { name: /^1\. All results/ });
@@ -182,9 +182,9 @@ describe("a card's order and the tree's Add row (#698 (a))", () => {
     const t = await openBuilder();
     await screen.findByRole("tree", { name: "Result cards" });
     // A type's cards open with its row; the Add row is the last of them.
-    await t.user.click(within(cardsTree()).getByRole("treeitem", { name: /^Person cards$/ }));
+    await t.user.click(within(cardsTree()).getByRole("treeitem", { name: /^Person cards,/ }));
     expect(within(cardsTree()).getByRole("treeitem", { name: "Add Person card" })).toBeVisible();
-    await t.user.click(within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards$/ }));
+    await t.user.click(within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards,/ }));
     const row = within(cardsTree()).getByRole("treeitem", { name: "Add Vehicle card" });
     act(() => row.focus());
     await t.user.keyboard("{Enter}");
@@ -268,7 +268,7 @@ describe("a card's order and the tree's Add row (#698 (a))", () => {
     await screen.findByRole("tree", { name: "Result cards" });
     await t.user.type(within(nav()).getByRole("searchbox"), "veh");
     expect(
-      within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards$/ }),
+      within(cardsTree()).getByRole("treeitem", { name: /^Vehicle cards,/ }),
     ).toBeInTheDocument();
   });
 

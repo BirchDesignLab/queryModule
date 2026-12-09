@@ -144,3 +144,14 @@ export function issueWords(t: Translator["t"], errors: number, warnings: number)
     );
   return parts.join(", ");
 }
+
+/**
+ * The words read for a badge that shows `errors + warnings`. With both, they lead with that total
+ * ("3 issues: 1 error, 2 warnings") so the shown number is in the name (WCAG 2.5.3).
+ */
+export function badgeWords(t: Translator["t"], errors: number, warnings: number): string {
+  const words = issueWords(t, errors, warnings);
+  return errors > 0 && warnings > 0
+    ? t("admin.issues.total", { count: errors + warnings, parts: words })
+    : words;
+}

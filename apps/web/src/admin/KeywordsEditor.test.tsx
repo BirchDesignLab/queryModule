@@ -47,7 +47,7 @@ const doc = (t: Opened) =>
 
 async function openKeywords(t: Opened) {
   const cards = await screen.findByRole("tree", { name: "Result cards" });
-  await t.user.click(within(cards).getByRole("treeitem", { name: /^Keywords and severity$/ }));
+  await t.user.click(within(cards).getByRole("treeitem", { name: /^Keywords and severity \d+$/ }));
   return within(editor()).findByRole("heading", { level: 3, name: /^Keywords and severity/ });
 }
 
@@ -462,7 +462,7 @@ describe("the preview beside the keywords (T11-5)", () => {
   it("is not offered when a card or a type row is the preview's subject", async () => {
     const t = await openBuilder();
     const cards = await screen.findByRole("tree", { name: "Result cards" });
-    await t.user.click(within(cards).getByRole("treeitem", { name: /^Vehicle cards$/ }));
+    await t.user.click(within(cards).getByRole("treeitem", { name: /^Vehicle cards,/ }));
     const pane = await screen.findByRole("region", { name: "Card preview" });
     expect(within(pane).queryByRole("combobox", { name: "Query type" })).toBeNull();
   });

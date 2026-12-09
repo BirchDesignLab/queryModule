@@ -67,7 +67,7 @@ const status = () =>
 describe("payload values and keys", () => {
   it("a number value keeps its dot while typing: 1901. on the way to 1901.5", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     const year = within(scenarioCard(1)).getByLabelText(/^Value for year/);
     await t.user.clear(year);
@@ -82,7 +82,7 @@ describe("payload values and keys", () => {
 
   it("renaming a key is one undo step, and a refused rename says why", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     const card = within(scenarioCard(1));
     const key = card
@@ -117,7 +117,7 @@ describe("payload values and keys", () => {
 describe("scenarios and the tree", () => {
   it("undo of a remove does not open another scenario in place of the one that was open", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 3" }));
     await t.user.click(screen.getByRole("button", { name: "Remove scenario 1" }));
     expect(screen.getByRole("button", { name: "Close scenario 2" })).toBeInTheDocument();
@@ -209,7 +209,7 @@ describe("minors: the Add row, a row with two issues, trigger text", () => {
       const scenario = sources.stateSource?.responses[0]?.scenarios[0];
       if (scenario !== undefined) scenario.when = { year: 1902 };
     });
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     const input = within(scenarioCard(1)).getByLabelText("Value for trigger field 1");
     await t.user.clear(input);
@@ -286,7 +286,7 @@ describe("orphaned response and blank triggers", () => {
 
   it("a blank trigger beside a filled one shows the warning and is not marked invalid", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     await t.user.click(within(scenarioCard(1)).getByRole("button", { name: "Add trigger field" }));
     const card = within(scenarioCard(1));
@@ -306,7 +306,7 @@ describe("orphaned response and blank triggers", () => {
   // so it never rests on color alone.
   it("the blank-trigger warning has the warning class, not the error class, and says Warning", async () => {
     const t = await openBuilder();
-    await selectRow(t.user, /^Mock response: Vehicle, State system VEH/);
+    await selectRow(t.user, /^Mock response: Vehicle, State system, Vehicle VEH/);
     await t.user.click(await screen.findByRole("button", { name: "Edit scenario 1" }));
     await t.user.click(within(scenarioCard(1)).getByRole("button", { name: "Add trigger field" }));
     const note = within(scenarioCard(1))

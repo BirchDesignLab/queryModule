@@ -26,11 +26,11 @@ import { useItemName } from "./FormTab.js";
 import { mockPointer } from "./mock-edit.js";
 import { parseMock } from "./mock-model.js";
 import {
+  badgeWords,
   cardsAddPointer,
   cardsTypePointer,
   HIDDEN_KEYS,
   isRootIssue,
-  issueWords,
   LABELS_ITEM,
 } from "./selection.js";
 import { type FlatItem, isTypeAheadKey, treeAction, typeAhead } from "./tree-nav.js";
@@ -61,8 +61,9 @@ interface TreeNode {
    */
   short?: string;
   /**
-   * Text the row shows beside its label that is not part of its name (a type's code, the keyword
-   * count): `near` keeps it next to the label, else it sits at the row's end.
+   * Text the row shows beside its label (a type's code, the keyword count). It is part of the
+   * row's accessible name, as every shown word is (WCAG 2.5.3): `near` keeps it next to the label,
+   * else it sits at the row's end.
    */
   decor?: { text: string; near?: boolean };
   /** The "+ Add <Type> card" row: selecting it adds a card instead of showing an item. */
@@ -323,7 +324,9 @@ function TreeLabel({
   );
   const text = draftText ?? (key !== "" && translator.has(key) ? translator.t(key) : "");
   const shown = text === "" ? node.label : text;
-  // A short name is what the row shows; the full label is still its name for a screen reader.
+  // A short name is what the row shows. The full label leads the accessible name (rows that share a
+  // short name stay apart), then the shown text follows it, so the name contains every word the row
+  // shows in the same order (WCAG 2.5.3 Label in Name).
   const short = text === "" ? node.short : undefined;
   return (
     <>
@@ -331,10 +334,8 @@ function TreeLabel({
         <span className="qm-tree__label">{shown}</span>
       ) : (
         <>
-          <VisuallyHidden>{shown}</VisuallyHidden>
-          <span className="qm-tree__label" aria-hidden="true">
-            {short}
-          </span>
+          <VisuallyHidden>{`${shown},`}</VisuallyHidden>{" "}
+          <span className="qm-tree__label">{short}</span>
         </>
       )}
       {node.key !== undefined && node.key !== shown && (
@@ -346,12 +347,14 @@ function TreeLabel({
         </>
       )}
       {node.decor !== undefined && (
-        <span
-          className={`qm-tree__key ${node.decor.near === true ? "qm-tree__key--near" : "qm-tree__key--end"}`}
-          aria-hidden="true"
-        >
-          {node.decor.text}
-        </span>
+        <>
+          {" "}
+          <span
+            className={`qm-tree__key ${node.decor.near === true ? "qm-tree__key--near" : "qm-tree__key--end"}`}
+          >
+            {node.decor.text}
+          </span>
+        </>
       )}
     </>
   );
@@ -683,9 +686,9 @@ export function BuilderTree({
             className={`qm-tree__issues qm-badge ${rootErrors > 0 ? "qm-badge--critical" : "qm-badge--warning"}`}
             aria-hidden="true"
           >
-            {root.length}
+            {` ${root.length}`}
           </span>
-          <VisuallyHidden>, {issueWords(t, rootErrors, rootWarnings)}</VisuallyHidden>
+          <VisuallyHidden>, {badgeWords(t, rootErrors, rootWarnings)}</VisuallyHidden>
         </p>
       )}
       {shownTypes.length === 0 &&
@@ -845,13 +848,15 @@ const TreeRows = memo(
                     <TreeLabel node={n} />
                     {n.errors + n.warnings > 0 && (
                       <>
+                        {/* The space leads inside the badge (inline-flex drops it): axe joins shown
+                            text with none, so "commands" and "1" read "commands1" (WCAG 2.5.3). */}
                         <span
                           className={`qm-tree__issues qm-badge ${n.errors > 0 ? "qm-badge--critical" : "qm-badge--warning"}`}
                           aria-hidden="true"
                         >
-                          {n.errors + n.warnings}
+                          {` ${n.errors + n.warnings}`}
                         </span>
-                        <VisuallyHidden>, {issueWords(t, n.errors, n.warnings)}</VisuallyHidden>
+                        <VisuallyHidden>, {badgeWords(t, n.errors, n.warnings)}</VisuallyHidden>
                       </>
                     )}
                   </span>

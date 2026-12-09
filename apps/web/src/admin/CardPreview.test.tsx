@@ -35,7 +35,7 @@ async function openVehicleCard() {
   const t = renderRoot({ path: "/admin/config" });
   const nav = await screen.findByRole("navigation", { name: "Configuration items" });
   const tree = await within(nav).findByRole("tree", { name: "Result cards" });
-  await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards$/ }));
+  await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards,/ }));
   await t.user.click(await within(tree).findByRole("treeitem", { name: /^1\. All results/ }));
   return t;
 }
@@ -121,7 +121,7 @@ describe("the card preview", () => {
     await screen.findByRole("region", { name: "Card preview" });
     const nav = screen.getByRole("navigation", { name: "Configuration items" });
     const tree = within(nav).getByRole("tree", { name: "Result cards" });
-    await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards$/ }));
+    await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards,/ }));
     expect(
       await within(pane()).findByText(/^Card shown to dispatchers: [^,]*\.$/),
     ).toBeInTheDocument();
@@ -143,9 +143,9 @@ describe("the card preview", () => {
     const nav = screen.getByRole("navigation", { name: "Configuration items" });
     const tree = within(nav).getByRole("tree", { name: "Result cards" });
     // Property has a State field too: it does not inherit the Vehicle one.
-    await t.user.click(within(tree).getByRole("treeitem", { name: /^Property cards$/ }));
+    await t.user.click(within(tree).getByRole("treeitem", { name: /^Property cards,/ }));
     expect(await within(pane()).findByRole("textbox", { name: "State" })).toHaveValue("");
-    await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards$/ }));
+    await t.user.click(within(tree).getByRole("treeitem", { name: /^Vehicle cards,/ }));
     expect(await within(pane()).findByRole("textbox", { name: "State" })).toHaveValue("TX");
   });
 
@@ -215,7 +215,7 @@ describe("the card preview: typed responses", () => {
     act(() => store.setMock(mock as unknown as JsonObject));
     const nav = screen.getByRole("navigation", { name: "Configuration items" });
     const tree = within(nav).getByRole("tree", { name: "Result cards" });
-    await t.user.click(within(tree).getByRole("treeitem", { name: /^Property cards$/ }));
+    await t.user.click(within(tree).getByRole("treeitem", { name: /^Property cards,/ }));
     const scenario = within(pane()).getByRole("combobox", { name: "Scenario" });
     const last = within(scenario).getAllByRole("option").length;
     expect(last).toBeGreaterThan(1);
