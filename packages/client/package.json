@@ -15,14 +15,14 @@
   },
   "dependencies": {
     "@querymodule/core": "workspace:*",
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.7",
     "openapi-fetch": "^0.17.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
-    "msw": "^3.0.8",
+    "msw": "^3.0.10",
     "openapi-typescript": "^7.13.0",
     "react": "^19.3.1",
     "tsx": "^4.23.15",
